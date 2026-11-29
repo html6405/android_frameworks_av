@@ -2496,6 +2496,14 @@ size_t EffectChain::removeEffect_l(const sp<IAfEffectModule>& effect,
                     mEffects[i]->state() == EffectModule::STOPPING) {
                 mEffects[i]->stop_l();
             }
+            if (mVolumeControlEffect.promote() == effect) {
+                // A handle may keep the removed module alive after release_l() clears its HAL
+                // interface. Do not restore full volume through that retired controller later.
+                mVolumeControlEffect.clear();
+                // Force the remaining chain to receive the next requested volume even when
+                // the framework scalar is unchanged and no controller remains.
+                mLeftVolume = mRightVolume = UINT_MAX;
+            }
             if (release) {
                 mEffects[i]->release_l();
             }
