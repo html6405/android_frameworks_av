@@ -3826,9 +3826,11 @@ bool MediaCodec::handleDequeueInputBuffer(const sp<AReplyToken> &replyID, bool n
                 "Invalid to call %s; only valid in executing state",
                 apiStateString().c_str()));
         PostReplyWithError(replyID, INVALID_OPERATION);
+        return true;
     } else if (mFlags & kFlagIsAsync) {
         mErrorLog.log(LOG_TAG, "Invalid to call in async mode");
         PostReplyWithError(replyID, INVALID_OPERATION);
+        return true;
     } else if (newRequest && (mFlags & kFlagDequeueInputPending)) {
         mErrorLog.log(LOG_TAG, "Invalid to call while another dequeue input request is pending");
         PostReplyWithError(replyID, INVALID_OPERATION);
